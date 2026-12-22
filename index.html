@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Basement rug colors</title>
+<style>
+/* Surround stays pure gray so it doesn't tint how the rug color reads. */
+:root{--bg:#d9d9d9;--panel:#ededed;--ink:#1c1c1c;--soft:#565656;--line:#bdbdbd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Avenir Next",Avenir,"Segoe UI",sans-serif}
+.app{display:grid;grid-template-columns:320px minmax(0,1fr);min-height:100vh}
+aside{background:var(--panel);padding:24px 22px;border-right:1px solid var(--line);height:100vh;position:sticky;top:0;overflow:auto}
+main{padding:22px}
+h1{font-size:22px;line-height:1.2;font-weight:600;margin:0 0 18px}
+h2{font-size:14px;font-weight:600;margin:22px 0 8px}
+.now{display:flex;gap:12px;align-items:center}
+.now input[type=color]{width:64px;height:64px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer;flex:none}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border:0;border-radius:5px}
+.now strong{display:block;font-size:17px;font-weight:600}
+.hex{width:104px;font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink)}
+.hex[aria-invalid=true]{border-color:#a11;outline-color:#a11}
+.sw{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.sw button{aspect-ratio:1;border:1px solid rgba(0,0,0,.22);border-radius:5px;cursor:pointer;padding:0}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--ink)}
+#tints{grid-template-columns:repeat(7,1fr);gap:0}
+#tints button{border-radius:0;aspect-ratio:auto;height:34px;border-width:1px 0}
+#tints button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 4px #1c1c1c}
+.btn,.seg button{font:inherit;color:inherit;border:1px solid var(--line);background:#fff;border-radius:5px;padding:8px 12px;cursor:pointer;min-height:38px}
+.btn:hover,.seg button:hover{border-color:#777}
+.btn.main{background:var(--ink);color:#fff;border-color:var(--ink);width:100%;margin-top:22px}
+.seg{display:flex}.seg button{flex:1;border-radius:0;margin-left:-1px;padding:8px 6px}
+.seg button:first-child{border-radius:5px 0 0 5px;margin-left:0}.seg button:last-child{border-radius:0 5px 5px 0}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.second{display:flex;align-items:center;gap:10px;margin-top:10px}.second[hidden]{display:none}
+.second input{width:44px;height:32px;padding:0;border:1px solid var(--line);border-radius:4px;background:none;cursor:pointer}
+:focus-visible{outline:2px solid #1c1c1c;outline-offset:2px}
+.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+.bar .seg button{padding:8px 16px;white-space:nowrap}
+label.chk{display:flex;gap:8px;align-items:center;cursor:pointer;min-height:38px}
+.stage canvas{max-width:calc((100vh - 100px)*4/3);margin:0 auto}
+.stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:16px}
+canvas{width:100%;display:block;border-radius:4px;background:#bbb}
+.card{margin-bottom:24px}
+.card .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.card header span{width:24px;height:24px;border-radius:4px;border:1px solid rgba(0,0,0,.2)}
+.card header b{font-weight:600;margin-right:auto}
+.card .btn{padding:5px 10px;min-height:32px}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:4px 20px}
+.empty{color:var(--soft);max-width:46ch}
+[hidden]{display:none!important}
+@media(max-width:820px){.bar .seg{flex-wrap:wrap}.bar .seg button{padding:8px 9px;font-size:13px}.stage canvas{max-width:none}.app{display:flex;flex-direction:column-reverse}aside{position:static;height:auto;border:0;border-top:1px solid var(--line)}main{padding:12px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <h1>Basement rug colors</h1>
+  <div class="now">
+    <input type="color" id="pick" aria-label="Pick any rug color">
+    <div><strong id="name"></strong><input class="hex" id="hex" aria-label="Hex color" maxlength="7" spellcheck="false"></div>
+  </div>
+  <h2>Lighter or darker</h2><div class="sw" id="tints"></div>
+  <div id="groups"></div>
+  <h2>Pattern</h2>
+  <div class="seg" id="pattern"><button data-p="solid">Solid</button><button data-p="border">Border</button><button data-p="stripe">Stripes</button></div>
+  <label class="second" id="second"><input type="color" id="pick2"> Second color</label>
+  <button class="btn main" id="save">Save this color</button>
+</aside>
+<main>
+  <div class="bar">
+    <div class="seg" id="view"><button data-v="room">Both views</button><button data-v="0">From the shelf</button><button data-v="1">From the lamp</button><button data-v="compare" id="cmp"></button></div>
+    <label class="chk"><input type="checkbox" id="bare"> Show bare floor</label>
+  </div>
+  <div class="stage" id="stage"><canvas role="img" aria-label="Rug preview seen from the record shelf"></canvas><canvas role="img" aria-label="Rug preview seen from beside the floor lamp"></canvas></div>
+  <div id="cards" hidden></div>
+</main>
+</div>
+<script src="room-data.js"></script>
+<script>
+const GROUPS=[
+ ['Already in your room',[['Magenta','#A3245C'],['Burnt orange','#C4512B'],['Straw yellow','#DDBF6A'],['Navy','#2C3E6B'],['Teal chair','#1F6B62'],['Sofa charcoal','#46454A']]],
+ ['Neutrals',[['Ivory','#EDE6D8'],['Oatmeal','#CFC0A6'],['Camel','#B08A5B'],['Warm gray','#9A938A'],['Chocolate','#54392B'],['Black','#222224']]],
+ ['More colors',[['Rust','#97402A'],['Terracotta','#C47A5A'],['Blush','#D9A79C'],['Burgundy','#662231'],['Plum','#5B3A5E'],['Lavender','#A79BC0'],['Sage','#97A586'],['Olive','#6C6B3A'],['Forest','#2C4A38'],['Sky','#8FB1C7'],['Denim','#4F7196'],['Ochre','#C08F2F']]]];
+const $=s=>document.querySelector(s),lin=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};
+const OUT=new Uint8ClampedArray(4097);for(let i=0;i<4097;i++){const v=i/4096;OUT[i]=Math.round(255*(v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055))}
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),hexOf=a=>'#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('').toUpperCase();
+const mix=(a,b,t)=>hexOf(rgb(a).map((v,i)=>v+(rgb(b)[i]-v)*t));
+let saved=[];try{const v=JSON.parse(localStorage.getItem('rugs'));if(Array.isArray(v))saved=v}catch{}
+let cur={c:'#1F6B62',c2:'#EDE6D8',p:'solid'},base=cur.c,view='room',rooms=[];
+
+// Perspective map from photo pixels to rug coordinates (u along the wall, v out into the room).
+function homography(q){
+  const[[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=q,dx1=x1-x2,dx2=x3-x2,sx=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,sy=y0-y1+y2-y3,D=dx1*dy2-dx2*dy1;
+  const g=(sx*dy2-dx2*sy)/D,h=(dx1*sy-sx*dy1)/D,a=x1-x0+g*x1,b=x3-x0+h*x3,c=x0,d=y1-y0+g*y1,e=y3-y0+h*y3,f=y0;
+  return[e-f*h,c*h-b,b*f-c*e,f*g-d,a-c*g,c*d-a*f,d*h-e*g,b*g-a*h,a*e-b*d];
+}
+const img=src=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=src});
+async function prep(r){
+  const[x0,y0,x1,y1]=r.box,w=x1-x0,h=y1-y0,[photo,sh,mk]=await Promise.all([img(r.photo),img(r.shade),img(r.mask)]);
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d',{willReadFrequently:true});
+  const get=(i,...a)=>{cx.drawImage(i,...a);return cx.getImageData(0,0,w,h)};
+  const S=get(sh,0,0).data,M=get(mk,0,0).data,floor=get(photo,-x0,-y0),H=homography(r.quad);
+  const idx=[],al=[],U=[],V=[],L=[],T=[];
+  const edge=r.quad.map((p,i)=>{const n=r.quad[(i+1)%4],a=n[0]-p[0],b=n[1]-p[1],l=Math.hypot(a,b);return[-b/l,a/l,(b*p[0]-a*p[1])/l]});
+  const lum=.2126*r.mean[0]+.7152*r.mean[1]+.0722*r.mean[2];
+  const N=256,noise=new Float32Array(N*N);let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;for(let i=0;i<N*N;i++)noise[i]=rnd()+rnd()-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const q=y*w+x,X=x+x0+.5,Y=y+y0+.5;let dist=1e9;for(const e of edge)dist=Math.min(dist,e[0]*X+e[1]*Y+e[2]);
+    const vis=M[q*4]/255;if(!vis)continue;
+    if(dist<-.5){ // soft contact shadow along the two edges facing the camera
+      if(dist>-9&&edge[2][0]*X+edge[2][1]*Y+edge[2][2]<1||dist>-9&&edge[3][0]*X+edge[3][1]*Y+edge[3][2]<1){const k=1-.38*vis*Math.exp(dist/3.2);for(let c=0;c<3;c++)floor.data[q*4+c]*=k}
+      if(dist<=-.5)continue;
+    }
+    const z=H[6]*X+H[7]*Y+H[8],u=(H[0]*X+H[1]*Y+H[2])/z,v=(H[3]*X+H[4]*Y+H[5])/z;
+    idx.push(q*4);al.push(vis*Math.min(1,dist+.5));U.push(u);V.push(v);
+    // Light falling on the floor = floor pixels / tile reflectance. Shine is compressed because a rug is matte.
+    const l=[0,1,2].map(c=>(S[q*4+c]/255)**2),Lm=.2126*l[0]+.7152*l[1]+.0722*l[2]+1e-5,k=(Lm/lum)**-.25/.31;
+    // The tile is itself a warm gray, so only half of its tint is counted as lighting.
+    for(const c of l)L.push((c*.5+Lm*.5)*k);
+    const n=noise[((v*620|0)&255)*N+((u*900|0)&255)]*.17+noise[((v*150|0)&255)*N+((u*220|0)&255)]*.09;
+    T.push((1+n)*(1-.22*Math.exp(-Math.max(0,dist)/2)));
+  }
+  return{r,w,h,photo,floor,idx:Uint32Array.from(idx),al:Float32Array.from(al),U:Float32Array.from(U),V:Float32Array.from(V),L:Float32Array.from(L),T:Float32Array.from(T)};
+}
+const ramp=t=>t<-.5?0:t>.5?1:t+.5;
+function draw(cv,m,rug,scale=1){
+  cv.width=m.r.w*scale;cv.height=m.r.h*scale;const cx=cv.getContext('2d');cx.imageSmoothingQuality='high';cx.drawImage(m.photo,0,0,cv.width,cv.height);if(!rug)return;
+  const out=new ImageData(new Uint8ClampedArray(m.floor.data),m.w,m.h),D=out.data,A=rgb(rug.c).map(lin),B=rgb(rug.c2).map(lin),p=rug.p;
+  for(let i=0;i<m.idx.length;i++){
+    const q=m.idx[i],u=m.U[i],v=m.V[i],a=m.al[i];let s=0;
+    if(p==='border'){const e=Math.min(u*8,(1-u)*8,v*5.5,(1-v)*5.5);s=ramp((Math.abs(e-.46)-.16)/-.03)}
+    else if(p==='stripe')s=ramp((Math.abs(((u*13%1+1)%1)-.5)-.25)/-.05);
+    for(let c=0;c<3;c++){const o=OUT[Math.min(4096,(A[c]+(B[c]-A[c])*s)*m.L[i*3+c]*m.T[i]*4096|0)];D[q+c]+=(o-D[q+c])*a}
+  }
+  const t=draw.t||(draw.t=document.createElement('canvas'));t.width=m.w;t.height=m.h;t.getContext('2d').putImageData(out,0,0);
+  cx.drawImage(t,m.r.box[0]*scale,m.r.box[1]*scale,m.w*scale,m.h*scale);
+}
+const nameOf=c=>{for(const[,g]of GROUPS)for(const[n,h]of g)if(h===c)return n;return'Custom color'};
+const label=s=>nameOf(s.c)+(nameOf(s.c)==='Custom color'?' '+s.c:'')+(s.p==='solid'?'':s.p==='border'?', border':', stripes');
+const same=(a,b)=>a.c===b.c&&a.p===b.p&&(a.p==='solid'||a.c2===b.c2);
+function swatch(c,n,on,keep){const b=document.createElement('button');b.style.background=c;b.title=n;b.setAttribute('aria-label',n);b.setAttribute('aria-pressed',on);b.dataset.c=c;b.onclick=()=>set({c},keep);return b}
+let queued=false;
+function set(o,keepBase){Object.assign(cur,o);if(o.c&&!keepBase)base=o.c;if(view!=='compare')$('#bare').checked=false;if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;render()})}}
+function tints(){const w='#FFFFFF',k='#000000';return[mix(base,w,.6),mix(base,w,.4),mix(base,w,.2),base,mix(base,k,.2),mix(base,k,.4),mix(base,k,.6)]}
+function render(){
+  $('#pick').value=cur.c.toLowerCase();$('#pick2').value=cur.c2.toLowerCase();$('#name').textContent=nameOf(cur.c);
+  if(document.activeElement!==$('#hex'))$('#hex').value=cur.c;$('#hex').removeAttribute('aria-invalid');
+  const f=document.activeElement?.closest?.('#tints')?[...$('#tints').children].indexOf(document.activeElement):-1;
+  $('#tints').replaceChildren(...tints().map(c=>swatch(c,c,c===cur.c,true)));if(f>=0)$('#tints').children[f].focus();
+  document.querySelectorAll('#groups button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===cur.c));
+  document.querySelectorAll('#pattern button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===cur.p));$('#second').hidden=cur.p==='solid';
+  document.querySelectorAll('#view button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+  $('#cmp').textContent=`Compare saved (${saved.length})`;
+  const has=saved.some(s=>same(s,cur));$('#save').disabled=has;$('#save').textContent=has?'Saved':'Save this color';$('#save').style.opacity=has?.55:1;
+  const cmp=view==='compare';$('#stage').hidden=cmp;$('#cards').hidden=!cmp;$('#bare').parentElement.hidden=cmp;
+  rooms.forEach((m,i)=>{const c=$('#stage').children[i];c.hidden=view!=='room'&&view!==String(i);if(!cmp&&!c.hidden)draw(c,m,$('#bare').checked?null:cur)});
+}
+function cards(){
+  const box=$('#cards');box.replaceChildren();
+  if(!saved.length){const p=document.createElement('p');p.className='empty';p.textContent='No saved colors yet. Pick a color, choose “Save this color”, and it will show up here in both views of the room.';box.append(p);return}
+  saved.forEach((s,i)=>{const a=document.createElement('article');a.className='card';a.innerHTML='<header><span></span><b></b><button class="btn">Edit</button><button class="btn">Remove</button></header><div class="pair"><canvas></canvas><canvas></canvas></div>';
+    a.querySelector('span').style.background=s.c;a.querySelector('b').textContent=label(s);const[e,r]=a.querySelectorAll('button');
+    e.onclick=()=>{view='room';set({...s})};r.onclick=()=>{saved.splice(i,1);store();cards();render()};
+    a.querySelectorAll('canvas').forEach((c,j)=>draw(c,rooms[j],s,.45));box.append(a)});
+}
+const store=()=>{try{localStorage.setItem('rugs',JSON.stringify(saved))}catch{}};
+for(const[t,g]of GROUPS){const h=document.createElement('h2');h.textContent=t;const d=document.createElement('div');d.className='sw';d.append(...g.map(([n,c])=>swatch(c,n,false)));$('#groups').append(h,d)}
+$('#pick').oninput=e=>set({c:e.target.value.toUpperCase()});$('#pick2').oninput=e=>set({c2:e.target.value.toUpperCase()});
+$('#hex').oninput=e=>{let v=e.target.value.trim();if(v[0]!=='#')v='#'+v;if(/^#[0-9a-f]{6}$/i.test(v))set({c:v.toUpperCase()})};
+$('#hex').onblur=e=>{const v=e.target.value.trim();/^#?[0-9a-f]{6}$/i.test(v)?e.target.value=cur.c:e.target.setAttribute('aria-invalid',true)};
+$('#pattern').onclick=e=>{const p=e.target.dataset.p;if(p)set({p})};
+$('#view').onclick=e=>{const v=e.target.dataset.v;if(v){view=v;if(v==='compare')cards();render()}};
+$('#bare').onchange=render;
+$('#save').onclick=()=>{saved.push({...cur});store();if(view==='compare')cards();render()};
+Promise.all(ROOMS.map(prep)).then(r=>{rooms=r;render()});
+</script>
+</body>
+</html>
